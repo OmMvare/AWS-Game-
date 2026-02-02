@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS Quest: Cloud Warrior Academy</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Exo 2', sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 50%, #2d1b69 100%);
+            color: #fff;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .game-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: linear-gradient(45deg, #ff6b35, #f7931e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header h1 {
+            font-family: 'Orbitron', monospace;
+            font-size: 3rem;
+            font-weight: 900;
+            text-shadow: 0 0 20px rgba(255, 107, 53, 0.5);
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            color: #a0a0ff;
+            font-weight: 300;
+        }
+
+        .player-stats {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stat-item .icon {
+            font-size: 1.5rem;
+        }
+
+        .stat-item .value {
+            font-weight: 700;
+            color: #ffd700;
+        }
+
+        .zones-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .zone-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+            backdrop-filter: blur(10px);
+            border: 2px solid transparent;
+            border-radius: 15px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .zone-card:hover {
+            transform: translateY(-5px);
+            border-color: #ff6b35;
+            box-shadow: 0 10px 30px rgba(255, 107, 53, 0.3);
+        }
+
+        .zone-card.completed {
+            border-color: #4CAF50;
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.2) 0%, rgba(76, 175, 80, 0.1) 100%);
+        }
+
+        .zone-card.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .zone-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #ff6b35;
+        }
+
+        .zone-description {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 15px;
+            color: #b0b0ff;
+        }
+
+        .zone-progress {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+
+        .zone-status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .status-available {
+            background: #ff6b35;
+            color: white;
+        }
+
+        .status-completed {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .status-locked {
+            background: #666;
+            color: #ccc;
+        }
+
+        .battle-screen {
+            display: none;
+            background: linear-gradient(135deg, #1a1a3e 0%, #2d1b69 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 20px;
+        }
+
+        .lesson-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.05) 100%);
+            backdrop-filter: blur(15px);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 2px solid #ff6b35;
+        }
+
+        .lesson-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.8rem;
+            color: #ff6b35;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .lesson-content {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            color: #e0e0ff;
+            text-align: center;
+        }
+
+        .battle-arena {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 30px;
+        }
+
+        .combatant {
+            text-align: center;
+        }
+
+        .combatant-avatar {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            border: 3px solid;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .player-avatar {
+            background: linear-gradient(135deg, #4CAF50, #2E7D32);
+            border-color: #4CAF50;
+        }
+
+        .monster-avatar {
+            background: linear-gradient(135deg, #f44336, #d32f2f);
+            border-color: #f44336;
+            animation: monsterPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes monsterPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .hp-bar-container {
+            margin: 20px 0;
+        }
+
+        .hp-label {
+            font-weight: 700;
+            margin-bottom: 10px;
+            font-family: 'Orbitron', monospace;
+        }
+
+        .hp-bar {
+            width: 100%;
+            height: 25px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            overflow: hidden;
+            border: 2px solid #333;
+        }
+
+        .hp-fill {
+            height: 100%;
+            transition: width 0.5s ease;
+            border-radius: 13px;
+        }
+
+        .player-hp {
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+        }
+
+        .monster-hp {
+            background: linear-gradient(90deg, #f44336, #ff5722);
+        }
+
+        .hp-text {
+            text-align: center;
+            margin-top: 5px;
+            font-weight: 600;
+        }
+
+        .question-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+
+        .question-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #ffd700;
+            text-align: center;
+        }
+
+        .answers-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .answer-btn {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+            border: 2px solid #666;
+            border-radius: 10px;
+            padding: 15px;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            text-align: left;
+        }
+
+        .answer-btn:hover {
+            border-color: #ff6b35;
+            background: linear-gradient(135deg, rgba(255, 107, 53, 0.2) 0%, rgba(255, 107, 53, 0.1) 100%);
+        }
+
+        .answer-btn.correct {
+            border-color: #4CAF50;
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.3) 0%, rgba(76, 175, 80, 0.1) 100%);
+        }
+
+        .answer-btn.incorrect {
+            border-color: #f44336;
+            background: linear-gradient(135deg, rgba(244, 67, 54, 0.3) 0%, rgba(244, 67, 54, 0.1) 100%);
+        }
+
+        .explanation {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 4px solid #ffd700;
+        }
+
+        .explanation h4 {
+            color: #ffd700;
+            margin-bottom: 10px;
+        }
+
+        .battle-controls {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #ff6b35, #f7931e);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 53, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #666, #888);
+        }
+
+        .victory-screen, .defeat-screen {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+            border-radius: 20px;
+            margin-top: 20px;
+        }
+
+        .victory-screen {
+            border: 3px solid #4CAF50;
+        }
+
+        .defeat-screen {
+            border: 3px solid #f44336;
+        }
+
+        .victory-screen h2 {
+            color: #4CAF50;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+
+        .defeat-screen h2 {
+            color: #f44336;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+
+        .reward-item {
+            background: rgba(255, 215, 0, 0.2);
+            border: 2px solid #ffd700;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px;
+            display: inline-block;
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid #666;
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            border-color: #ff6b35;
+            background: rgba(255, 107, 53, 0.2);
+        }
+
+        .progress-indicator {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            color: #a0a0ff;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .zones-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .battle-arena {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .answers-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .player-stats {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        .damage-animation {
+            animation: damageShake 0.5s ease-in-out;
+        }
+
+        @keyframes damageShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .heal-animation {
+            animation: healGlow 0.8s ease-in-out;
+        }
+
+        @keyframes healGlow {
+            0%, 100% { box-shadow: 0 0 0 rgba(76, 175, 80, 0); }
+            50% { box-shadow: 0 0 30px rgba(76, 175, 80, 0.8); }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <button class="back-btn" onclick="returnToZones()" style="display: none;">← Back to Zones</button>
+        
+        <div class="header">
+            <h1>AWS Quest: Cloud Warrior Academy</h1>
+            <p>Master the Cloud Through Epic Battles</p>
+        </div>
+
+        <div class="player-stats">
+            <div class="stat-item">
+                <span class="icon">⚔️</span>
+                <span>Level: <span class="value" id="playerLevel">1</span></span>
+            </div>
+            <div class="stat-item">
+                <span class="icon">⭐</span>
+                <span>XP: <span class="value" id="playerXP">0</span></span>
+            </div>
+            <div class="stat-item">
+                <span class="icon">🏆</span>
+                <span>Badges: <span class="value" id="playerBadges">0</span></span>
+            </div>
+            <div class="stat-item">
+                <span class="icon">🛡️</span>
+                <span>Zones Completed: <span class="value" id="zonesCompleted">0</span></span>
+            </div>
+        </div>
+
+        <div id="zonesView">
+            <div class="progress-indicator">
+                <p>🎯 Choose your learning path and battle AWS monsters to master cloud concepts!</p>
+            </div>
+            
+            <div class="zones-grid" id="zonesGrid">
+                <!-- Zones will be dynamically generated -->
+            </div>
+        </div>
+
+        <div class="battle-screen" id="battleScreen">
+            <div class="lesson-card" id="lessonCard">
+                <h3 class="lesson-title" id="lessonTitle"></h3>
+                <div class="lesson-content" id="lessonContent"></div>
+                <div class="battle-controls">
+                    <button class="btn" onclick="startBattle()">Begin Battle! ⚔️</button>
+                </div>
+            </div>
+
+            <div id="battleArena" style="display: none;">
+                <div class="battle-arena">
+                    <div class="combatant">
+                        <div class="combatant-avatar player-avatar" id="playerAvatar">🛡️</div>
+                        <h3>Cloud Warrior</h3>
+                        <div class="hp-bar-container">
+                            <div class="hp-label">Health Points</div>
+                            <div class="hp-bar">
+                                <div class="hp-fill player-hp" id="playerHPBar" style="width: 100%;"></div>
+                            </div>
+                            <div class="hp-text" id="playerHPText">100 / 100</div>
+                        </div>
+                    </div>
+
+                    <div class="combatant">
+                        <div class="combatant-avatar monster-avatar" id="monsterAvatar">👹</div>
+                        <h3 id="monsterName">AWS Monster</h3>
+                        <div class="hp-bar-container">
+                            <div class="hp-label">Health Points</div>
+                            <div class="hp-bar">
+                                <div class="hp-fill monster-hp" id="monsterHPBar" style="width: 100%;"></div>
+                            </div>
+                            <div class="hp-text" id="monsterHPText">100 / 100</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="question-section" id="questionSection">
+                    <div class="question-title" id="questionTitle"></div>
+                    <div class="answers-grid" id="answersGrid"></div>
+                    <div id="explanationArea"></div>
+                </div>
+
+                <div class="battle-controls">
+                    <button class="btn" id="nextQuestionBtn" onclick="nextQuestion()" style="display: none;">Next Question ➡️</button>
+                    <button class="btn btn-secondary" onclick="returnToZones()">Retreat 🏃‍♂️</button>
+                </div>
+            </div>
+
+            <div class="victory-screen" id="victoryScreen">
+                <h2>🎉 Victory!</h2>
+                <p>You have mastered this AWS concept!</p>
+                <div id="rewardsArea"></div>
+                <div class="battle-controls">
+                    <button class="btn" onclick="returnToZones()">Continue Journey 🚀</button>
+                </div>
+            </div>
+
+            <div class="defeat-screen" id="defeatScreen">
+                <h2>💀 Defeat</h2>
+                <p>The AWS monster was too powerful! Study the lesson and try again.</p>
+                <div class="battle-controls">
+                    <button class="btn" onclick="retryBattle()">Try Again 🔄</button>
+                    <button class="btn btn-secondary" onclick="returnToZones()">Return to Zones 🏠</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        let gameState = {
+            playerLevel: 1,
+            playerXP: 0,
+            playerBadges: 0,
+            completedZones: [],
+            currentZone: null,
+            currentQuestionIndex: 0,
+            playerHP: 100,
+            monsterHP: 100,
+            maxHP: 100
+        };
+
+        // AWS Learning Zones Database
+        const awsZones = {
+            'aws-basics': {
+                id: 'aws-basics',
+                title: 'AWS Fundamentals',
+                description: 'Master the core concepts of Amazon Web Services including regions, availability zones, and the shared responsibility model.',
+                monster: { name: 'Confusion Demon', avatar: '😵‍💫' },
+                lesson: {
+                    title: 'AWS Cloud Fundamentals',
+                    content: `Amazon Web Services (AWS) is a comprehensive cloud computing platform. AWS operates in multiple <strong>Regions</strong> worldwide, each containing multiple <strong>Availability Zones (AZs)</strong> for high availability. The <strong>Shared Responsibility Model</strong> defines that AWS secures the infrastructure while customers secure their data and applications. <strong>Edge Locations</strong> provide content delivery and caching services globally.`
+                },
+                questions: [
+                    {
+                        question: "What is an AWS Availability Zone?",
+                        answers: [
+                            "A data center building",
+                            "One or more discrete data centers with redundant power and networking",
+                            "A geographic area like a city",
+                            "A virtual network segment"
+                        ],
+                        correct: 1,
+                        explanation: "An Availability Zone is one or more discrete data centers with redundant power, networking, and connectivity in an AWS Region. Each AZ is isolated but connected through low-latency links."
+                    },
+                    {
+                        question: "In the AWS Shared Responsibility Model, who is responsible for patching the guest OS?",
+                        answers: [
+                            "AWS is always responsible",
+                            "The customer is always responsible", 
+                            "It depends on the service type",
+                            "Both AWS and customer share this responsibility"
+                        ],
+                        correct: 2,
+                        explanation: "Responsibility for OS patching depends on the service. For EC2, customers patch the OS. For managed services like RDS, AWS handles OS patching. Always check the service documentation."
+                    },
+                    {
+                        question: "What are AWS Edge Locations primarily used for?",
+                        answers: [
+                            "Running EC2 instances",
+                            "Storing backup data",
+                            "Content delivery and caching",
+                            "Database replication"
+                        ],
+                        correct: 2,
+                        explanation: "Edge Locations are part of AWS CloudFront CDN network, used to cache and deliver content closer to users for improved performance and reduced latency."
+                    }
+                ],
+                rewards: { xp: 100, badge: 'Cloud Foundation Master', artifact: 'AWS Compass' }
+            },
+
+            'compute-services': {
+                id: 'compute-services',
+                title: 'Compute Services',
+                description: 'Battle through EC2, Lambda, Auto Scaling, and container services to become a compute champion.',
+                monster: { name: 'Resource Hog', avatar: '🐗' },
+                lesson: {
+                    title: 'AWS Compute Services',
+                    content: `<strong>EC2 (Elastic Compute Cloud)</strong> provides resizable virtual servers with various instance types. <strong>Lambda</strong> runs code without managing servers (serverless). <strong>Auto Scaling</strong> automatically adjusts capacity based on demand. <strong>ECS</strong> manages Docker containers while <strong>EKS</strong> provides managed Kubernetes. <strong>Elastic Load Balancer</strong> distributes traffic across multiple targets.`
+                },
+                questions: [
+                    {
+                        question: "Which EC2 instance type is optimized for memory-intensive applications?",
+                        answers: [
+                            "T3 instances",
+                            "C5 instances", 
+                            "R5 instances",
+                            "M5 instances"
+                        ],
+                        correct: 2,
+                        explanation: "R5 instances are memory-optimized, designed for memory-intensive applications like in-memory databases and real-time big data analytics."
+                    },
+                    {
+                        question: "What is the maximum execution time for AWS Lambda functions?",
+                        answers: [
+                            "5 minutes",
+                            "15 minutes",
+                            "30 minutes",
+                            "1 hour"
+                        ],
+                        correct: 1,
+                        explanation: "AWS Lambda functions can run for a maximum of 15 minutes. For longer-running tasks, consider using EC2, ECS, or other compute services."
+                    },
+                    {
+                        question: "Which load balancer type operates at Layer 7 (Application Layer)?",
+                        answers: [
+                            "Classic Load Balancer",
+                            "Network Load Balancer",
+                            "Application Load Balancer",
+                            "Gateway Load Balancer"
+                        ],
+                        correct: 2,
+                        explanation: "Application Load Balancer (ALB) operates at Layer 7, enabling advanced routing based on HTTP headers, paths, and host-based routing."
+                    }
+                ],
+                rewards: { xp: 150, badge: 'Compute Master', artifact: 'Elastic Sword' }
+            },
+
+            'storage-services': {
+                id: 'storage-services',
+                title: 'Storage Services',
+                description: 'Conquer S3, EBS, EFS, and Glacier to master AWS storage solutions.',
+                monster: { name: 'Data Dragon', avatar: '🐲' },
+                lesson: {
+                    title: 'AWS Storage Services',
+                    content: `<strong>S3 (Simple Storage Service)</strong> provides object storage with multiple storage classes for different use cases. <strong>EBS (Elastic Block Store)</strong> offers persistent block storage for EC2. <strong>EFS (Elastic File System)</strong> provides scalable NFS file storage. <strong>Glacier</strong> offers long-term archival storage. <strong>Storage Classes</strong> optimize costs based on access patterns.`
+                },
+                questions: [
+                    {
+                        question: "Which S3 storage class is most cost-effective for frequently accessed data?",
+                        answers: [
+                            "S3 Standard",
+                            "S3 Standard-IA",
+                            "S3 Glacier",
+                            "S3 One Zone-IA"
+                        ],
+                        correct: 0,
+                        explanation: "S3 Standard is designed for frequently accessed data with high durability, availability, and performance. It's the most cost-effective for frequent access patterns."
+                    },
+                    {
+                        question: "What is the maximum size of a single object in Amazon S3?",
+                        answers: [
+                            "5 GB",
+                            "100 GB",
+                            "5 TB",
+                            "Unlimited"
+                        ],
+                        correct: 2,
+                        explanation: "The maximum size for a single object in Amazon S3 is 5 TB. Objects larger than 100 MB should use multipart upload for better performance."
+                    },
+                    {
+                        question: "Which EBS volume type provides the highest IOPS performance?",
+                        answers: [
+                            "General Purpose SSD (gp3)",
+                            "Provisioned IOPS SSD (io2)",
+                            "Throughput Optimized HDD (st1)",
+                            "Cold HDD (sc1)"
+                        ],
+                        correct: 1,
+                        explanation: "Provisioned IOPS SSD (io2) provides the highest IOPS performance, up to 64,000 IOPS per volume, designed for I/O intensive applications."
+                    }
+                ],
+                rewards: { xp: 150, badge: 'Storage Guardian', artifact: 'Data Shield' }
+            },
+
+            'security-identity': {
+                id: 'security-identity',
+                title: 'Security & Identity',
+                description: 'Master IAM, KMS, CloudTrail, and security best practices to protect the cloud realm.',
+                monster: { name: 'Security Breach', avatar: '🔓' },
+                lesson: {
+                    title: 'AWS Security & Identity',
+                    content: `<strong>IAM (Identity and Access Management)</strong> controls access to AWS resources through users, groups, roles, and policies. <strong>KMS (Key Management Service)</strong> manages encryption keys. <strong>CloudTrail</strong> logs API calls for auditing. <strong>AWS Config</strong> monitors resource configurations. <strong>Shield</strong> provides DDoS protection, while <strong>WAF</strong> protects web applications.`
+                },
+                questions: [
+                    {
+                        question: "What is the principle of least privilege in IAM?",
+                        answers: [
+                            "Give users maximum permissions for flexibility",
+                            "Grant only the minimum permissions needed to perform tasks",
+                            "Use only root account for security",
+                            "Share passwords among team members"
+                        ],
+                        correct: 1,
+                        explanation: "The principle of least privilege means granting users only the minimum permissions necessary to perform their job functions, reducing security risks."
+                    },
+                    {
+                        question: "Which service automatically encrypts data at rest by default?",
+                        answers: [
+                            "Amazon S3",
+                            "Amazon EBS",
+                            "Amazon RDS",
+                            "All of the above"
+                        ],
+                        correct: 3,
+                        explanation: "AWS has enabled encryption by default for many services including S3, EBS, and RDS to enhance security without additional configuration."
+                    },
+                    {
+                        question: "What does AWS CloudTrail primarily track?",
+                        answers: [
+                            "Network traffic",
+                            "API calls and user activity",
+                            "Application performance",
+                            "Cost and billing"
+                        ],
+                        correct: 1,
+                        explanation: "AWS CloudTrail tracks API calls and user activity across your AWS account, providing an audit trail for compliance and security analysis."
+                    }
+                ],
+                rewards: { xp: 200, badge: 'Security Sentinel', artifact: 'Guardian Key' }
+            },
+
+            'networking': {
+                id: 'networking',
+                title: 'Networking Services',
+                description: 'Navigate VPC, subnets, gateways, Route53, and CloudFront to master AWS networking.',
+                monster: { name: 'Network Chaos', avatar: '🌐' },
+                lesson: {
+                    title: 'AWS Networking',
+                    content: `<strong>VPC (Virtual Private Cloud)</strong> creates isolated network environments. <strong>Subnets</strong> segment VPCs into smaller networks. <strong>Internet Gateway</strong> enables internet access, while <strong>NAT Gateway</strong> allows outbound internet access for private subnets. <strong>Route53</strong> provides DNS services. <strong>CloudFront</strong> is a global CDN for content delivery.`
+                },
+                questions: [
+                    {
+                        question: "What is the purpose of a NAT Gateway?",
+                        answers: [
+                            "Allow inbound internet traffic to private subnets",
+                            "Allow outbound internet access from private subnets",
+                            "Connect VPCs together",
+                            "Provide DNS resolution"
+                        ],
+                        correct: 1,
+                        explanation: "NAT Gateway allows instances in private subnets to access the internet for outbound connections while preventing inbound internet traffic."
+                    },
+                    {
+                        question: "Which Route53 routing policy distributes traffic evenly across multiple resources?",
+                        answers: [
+                            "Simple routing",
+                            "Weighted routing",
+                            "Latency-based routing",
+                            "Failover routing"
+                        ],
+                        correct: 1,
+                        explanation: "Weighted routing policy allows you to associate multiple resources with a single domain name and specify a weight for each resource to control traffic distribution."
+                    },
+                    {
+                        question: "What is the maximum number of VPCs per AWS region by default?",
+                        answers: [
+                            "5",
+                            "10",
+                            "20",
+                            "Unlimited"
+                        ],
+                        correct: 0,
+                        explanation: "By default, you can have 5 VPCs per region. This is a soft limit that can be increased by contacting AWS support if needed."
+                    }
+                ],
+                rewards: { xp: 175, badge: 'Network Architect', artifact: 'Routing Compass' }
+            },
+
+            'databases': {
+                id: 'databases',
+                title: 'Database Services',
+                description: 'Master RDS, Aurora, DynamoDB, Redshift, and ElastiCache for data mastery.',
+                monster: { name: 'Query Beast', avatar: '🗄️' },
+                lesson: {
+                    title: 'AWS Database Services',
+                    content: `<strong>RDS (Relational Database Service)</strong> manages relational databases like MySQL, PostgreSQL. <strong>Aurora</strong> is AWS's high-performance relational database. <strong>DynamoDB</strong> provides NoSQL database services. <strong>Redshift</strong> offers data warehousing for analytics. <strong>ElastiCache</strong> provides in-memory caching with Redis and Memcached.`
+                },
+                questions: [
+                    {
+                        question: "Which database service is best for unpredictable workloads with automatic scaling?",
+                        answers: [
+                            "Amazon RDS",
+                            "Amazon Aurora",
+                            "Amazon DynamoDB",
+                            "Amazon Redshift"
+                        ],
+                        correct: 2,
+                        explanation: "DynamoDB automatically scales up and down based on demand, making it ideal for unpredictable workloads without manual intervention."
+                    },
+                    {
+                        question: "What is the maximum storage capacity for Amazon Aurora?",
+                        answers: [
+                            "64 TB",
+                            "128 TB",
+                            "256 TB",
+                            "Virtually unlimited (up to 128 TB)"
+                        ],
+                        correct: 3,
+                        explanation: "Amazon Aurora can automatically scale storage up to 128 TB per database instance, growing in 10GB increments as needed."
+                    },
+                    {
+                        question: "Which caching engine is NOT supported by Amazon ElastiCache?",
+                        answers: [
+                            "Redis",
+                            "Memcached",
+                            "MongoDB",
+                            "Both Redis and Memcached are supported"
+                        ],
+                        correct: 2,
+                        explanation: "Amazon ElastiCache supports Redis and Memcached engines. MongoDB is a separate NoSQL database service, not a caching engine."
+                    }
+                ],
+                rewards: { xp: 175, badge: 'Database Master', artifact: 'Query Crystal' }
+            },
+
+            'monitoring': {
+                id: 'monitoring',
+                title: 'Monitoring & Management',
+                description: 'Learn CloudWatch, X-Ray, Trusted Advisor, and CloudFormation for operational excellence.',
+                monster: { name: 'Blind Spot', avatar: '👁️' },
+                lesson: {
+                    title: 'AWS Monitoring & Management',
+                    content: `<strong>CloudWatch</strong> monitors AWS resources and applications with metrics, logs, and alarms. <strong>X-Ray</strong> provides distributed tracing for application analysis. <strong>Trusted Advisor</strong> offers recommendations for cost optimization, security, and performance. <strong>CloudFormation</strong> manages infrastructure as code using templates.`
+                },
+                questions: [
+                    {
+                        question: "What is the default metric retention period in CloudWatch?",
+                        answers: [
+                            "7 days",
+                            "15 days",
+                            "30 days",
+                            "It varies by metric resolution"
+                        ],
+                        correct: 3,
+                        explanation: "CloudWatch metric retention varies: 1-minute data points for 15 days, 5-minute data points for 63 days, 1-hour data points for 455 days."
+                    },
+                    {
+                        question: "Which service helps identify unused EC2 instances to reduce costs?",
+                        answers: [
+                            "AWS X-Ray",
+                            "AWS CloudTrail",
+                            "AWS Trusted Advisor",
+                            "AWS Config"
+                        ],
+                        correct: 2,
+                        explanation: "AWS Trusted Advisor provides cost optimization recommendations, including identifying underutilized or unused EC2 instances."
+                    },
+                    {
+                        question: "What format does AWS CloudFormation use for templates?",
+                        answers: [
+                            "XML only",
+                            "JSON only",
+                            "YAML only",
+                            "Both JSON and YAML"
+                        ],
+                        correct: 3,
+                        explanation: "AWS CloudFormation supports both JSON and YAML formats for infrastructure templates, with YAML being more human-readable."
+                    }
+                ],
+                rewards: { xp: 150, badge: 'Operations Expert', artifact: 'Monitoring Lens' }
+            },
+
+            'developer-tools': {
+                id: 'developer-tools',
+                title: 'Developer Tools',
+                description: 'Master CodeCommit, CodeBuild, CodePipeline, and CodeDeploy for DevOps excellence.',
+                monster: { name: 'Deployment Demon', avatar: '⚙️' },
+                lesson: {
+                    title: 'AWS Developer Tools',
+                    content: `<strong>CodeCommit</strong> provides Git-based source control. <strong>CodeBuild</strong> compiles and tests code automatically. <strong>CodePipeline</strong> orchestrates continuous integration and deployment workflows. <strong>CodeDeploy</strong> automates application deployments to various compute services. Together, they enable complete CI/CD pipelines.`
+                },
+                questions: [
+                    {
+                        question: "Which service provides managed Git repositories?",
+                        answers: [
+                            "AWS CodeBuild",
+                            "AWS CodeCommit",
+                            "AWS CodePipeline",
+                            "AWS CodeDeploy"
+                        ],
+                        correct: 1,
+                        explanation: "AWS CodeCommit is a fully managed Git-based source control service that hosts secure and scalable private Git repositories."
+                    },
+                    {
+                        question: "What triggers a CodePipeline execution?",
+                        answers: [
+                            "Manual execution only",
+                            "Source code changes",
+                            "Scheduled events",
+                            "All of the above"
+                        ],
+                        correct: 3,
+                        explanation: "CodePipeline can be triggered by source code changes, manual execution, scheduled events, or other AWS services like CloudWatch Events."
+                    },
+                    {
+                        question: "Which deployment strategy gradually shifts traffic from old to new version?",
+                        answers: [
+                            "Blue/Green deployment",
+                            "Rolling deployment",
+                            "Canary deployment",
+                            "In-place deployment"
+                        ],
+                        correct: 2,
+                        explanation: "Canary deployment gradually shifts a small percentage of traffic to the new version, allowing you to monitor and validate before full deployment."
+                    }
+                ],
+                rewards: { xp: 150, badge: 'DevOps Champion', artifact: 'Pipeline Staff' }
+            },
+
+            'ai-analytics': {
+                id: 'ai-analytics',
+                title: 'AI & Analytics',
+                description: 'Explore SageMaker, Athena, EMR, QuickSight, Glue, and Kinesis for data insights.',
+                monster: { name: 'Data Kraken', avatar: '🐙' },
+                lesson: {
+                    title: 'AWS AI & Analytics',
+                    content: `<strong>SageMaker</strong> provides machine learning model development and deployment. <strong>Athena</strong> queries data in S3 using SQL. <strong>EMR</strong> processes big data using Hadoop and Spark. <strong>QuickSight</strong> creates business intelligence dashboards. <strong>Glue</strong> provides ETL services, while <strong>Kinesis</strong> processes real-time streaming data.`
+                },
+                questions: [
+                    {
+                        question: "Which service is serverless for querying data in S3?",
+                        answers: [
+                            "Amazon EMR",
+                            "Amazon Athena",
+                            "Amazon Redshift",
+                            "Amazon Glue"
+                        ],
+                        correct: 1,
+                        explanation: "Amazon Athena is a serverless interactive query service that makes it easy to analyze data in S3 using standard SQL."
+                    },
+                    {
+                        question: "What does AWS Glue primarily provide?",
+                        answers: [
+                            "Machine learning models",
+                            "Data visualization",
+                            "ETL (Extract, Transform, Load) services",
+                            "Real-time streaming"
+                        ],
+                        correct: 2,
+                        explanation: "AWS Glue is a fully managed ETL service that makes it easy to prepare and load data for analytics."
+                    },
+                    {
+                        question: "Which Kinesis service is best for real-time analytics?",
+                        answers: [
+                            "Kinesis Data Streams",
+                            "Kinesis Data Analytics",
+                            "Kinesis Data Firehose",
+                            "Kinesis Video Streams"
+                        ],
+                        correct: 1,
+                        explanation: "Kinesis Data Analytics processes and analyzes streaming data in real-time using SQL or Apache Flink applications."
+                    }
+                ],
+                rewards: { xp: 200, badge: 'Data Scientist', artifact: 'Analytics Orb' }
+            },
+
+            'cost-optimization': {
+                id: 'cost-optimization',
+                title: 'Cost Optimization',
+                description: 'Master AWS Budgets, Cost Explorer, pricing models, and cost optimization strategies.',
+                monster: { name: 'Budget Buster', avatar: '💸' },
+                lesson: {
+                    title: 'AWS Cost Optimization',
+                    content: `<strong>AWS Budgets</strong> sets custom cost and usage budgets with alerts. <strong>Cost Explorer</strong> visualizes and analyzes spending patterns. <strong>Pricing Models</strong> include On-Demand, Reserved Instances, and Spot Instances. <strong>Trusted Advisor</strong> provides cost optimization recommendations. <strong>Right-sizing</strong> ensures optimal resource allocation.`
+                },
+                questions: [
+                    {
+                        question: "Which pricing model offers the highest discount for predictable workloads?",
+                        answers: [
+                            "On-Demand Instances",
+                            "Spot Instances",
+                            "Reserved Instances",
+                            "Dedicated Hosts"
+                        ],
+                        correct: 2,
+                        explanation: "Reserved Instances offer up to 75% discount compared to On-Demand pricing for predictable workloads with 1 or 3-year commitments."
+                    },
+                    {
+                        question: "What is the maximum discount Spot Instances can provide?",
+                        answers: [
+                            "50%",
+                            "70%",
+                            "90%",
+                            "95%"
+                        ],
+                        correct: 2,
+                        explanation: "Spot Instances can provide up to 90% discount compared to On-Demand prices, but can be interrupted when AWS needs the capacity back."
+                    },
+                    {
+                        question: "Which tool helps identify unused resources to reduce costs?",
+                        answers: [
+                            "AWS Cost Explorer",
+                            "AWS Budgets",
+                            "AWS Trusted Advisor",
+                            "AWS CloudWatch"
+                        ],
+                        correct: 2,
+                        explanation: "AWS Trusted Advisor provides cost optimization checks that identify unused and underutilized resources to help reduce costs."
+                    }
+                ],
+                rewards: { xp: 175, badge: 'Cost Optimizer', artifact: 'Savings Scroll' }
+            },
+
+            'certification-arena': {
+                id: 'certification-arena',
+                title: 'Certification Arena',
+                description: 'Face the ultimate challenge with mixed questions from all AWS domains. Prove your mastery!',
+                monster: { name: 'Exam Overlord', avatar: '🎓' },
+                lesson: {
+                    title: 'AWS Certification Challenge',
+                    content: `Welcome to the <strong>Certification Arena</strong>! This ultimate challenge combines questions from all AWS domains including Compute, Storage, Security, Networking, Databases, Monitoring, Developer Tools, AI/Analytics, and Cost Optimization. Success here proves you're ready for AWS Cloud Practitioner and Solutions Architect certifications. Prepare for battle!`
+                },
+                questions: [
+                    {
+                        question: "Which combination provides the most cost-effective solution for a web application with unpredictable traffic?",
+                        answers: [
+                            "EC2 On-Demand + EBS + RDS",
+                            "Lambda + S3 + DynamoDB",
+                            "EC2 Reserved + EFS + Aurora",
+                            "ECS + EBS + Redshift"
+                        ],
+                        correct: 1,
+                        explanation: "Lambda + S3 + DynamoDB provides serverless architecture that automatically scales and you only pay for what you use, making it most cost-effective for unpredictable traffic."
+                    },
+                    {
+                        question: "For a multi-tier application requiring high availability, which architecture is recommended?",
+                        answers: [
+                            "Single AZ with Auto Scaling",
+                            "Multi-AZ with Load Balancer and Auto Scaling",
+                            "Single region with multiple VPCs",
+                            "Cross-region replication only"
+                        ],
+                        correct: 1,
+                        explanation: "Multi-AZ deployment with Load Balancer and Auto Scaling provides high availability, fault tolerance, and automatic scaling across multiple availability zones."
+                    },
+                    {
+                        question: "Which service combination enables real-time data processing and visualization?",
+                        answers: [
+                            "S3 + Athena + QuickSight",
+                            "Kinesis + Lambda + QuickSight",
+                            "EMR + Redshift + Tableau",
+                            "Glue + RDS + CloudWatch"
+                        ],
+                        correct: 1,
+                        explanation: "Kinesis streams real-time data, Lambda processes it in real-time, and QuickSight provides real-time visualization dashboards."
+                    },
+                    {
+                        question: "What is the most secure way to provide temporary access to S3 for a mobile application?",
+                        answers: [
+                            "Embed AWS credentials in the app",
+                            "Use IAM roles with STS temporary credentials",
+                            "Create a dedicated IAM user for the app",
+                            "Use S3 bucket policies only"
+                        ],
+                        correct: 1,
+                        explanation: "IAM roles with STS (Security Token Service) provide temporary, limited-privilege credentials that are much more secure than embedded long-term credentials."
+                    },
+                    {
+                        question: "Which monitoring setup provides comprehensive application observability?",
+                        answers: [
+                            "CloudWatch Metrics only",
+                            "CloudTrail for all API calls",
+                            "CloudWatch + X-Ray + CloudTrail",
+                            "Trusted Advisor recommendations"
+                        ],
+                        correct: 2,
+                        explanation: "CloudWatch provides metrics and logs, X-Ray provides distributed tracing, and CloudTrail provides API audit logs - together they offer comprehensive observability."
+                    }
+                ],
+                rewards: { xp: 500, badge: 'AWS Certified Warrior', artifact: 'Master\'s Crown' }
+            }
+        };
+
+        // Initialize game
+        function initGame() {
+            loadGameState();
+            renderZones();
+            updatePlayerStats();
+        }
+
+        function loadGameState() {
+            const saved = localStorage.getItem('awsQuestGameState');
+            if (saved) {
+                gameState = { ...gameState, ...JSON.parse(saved) };
+            }
+        }
+
+        function saveGameState() {
+            localStorage.setItem('awsQuestGameState', JSON.stringify(gameState));
+        }
+
+        function updatePlayerStats() {
+            document.getElementById('playerLevel').textContent = gameState.playerLevel;
+            document.getElementById('playerXP').textContent = gameState.playerXP;
+            document.getElementById('playerBadges').textContent = gameState.playerBadges;
+            document.getElementById('zonesCompleted').textContent = gameState.completedZones.length;
+        }
+
+        function renderZones() {
+            const grid = document.getElementById('zonesGrid');
+            const zoneKeys = Object.keys(awsZones);
+            
+            grid.innerHTML = zoneKeys.map((zoneId, index) => {
+                const zone = awsZones[zoneId];
+                const isCompleted = gameState.completedZones.includes(zoneId);
+                const isLocked = index > 0 && !gameState.completedZones.includes(zoneKeys[index - 1]) && zoneId !== 'certification-arena';
+                const isCertArena = zoneId === 'certification-arena';
+                const certArenaUnlocked = gameState.completedZones.length >= 5; // Unlock after 5 zones
+                
+                let statusClass, statusText, cardClass;
+                
+                if (isCertArena && !certArenaUnlocked) {
+                    statusClass = 'status-locked';
+                    statusText = `🔒 Complete 5 zones to unlock`;
+                    cardClass = 'zone-card locked';
+                } else if (isCompleted) {
+                    statusClass = 'status-completed';
+                    statusText = '✅ Completed';
+                    cardClass = 'zone-card completed';
+                } else if (isLocked) {
+                    statusClass = 'status-locked';
+                    statusText = '🔒 Locked';
+                    cardClass = 'zone-card locked';
+                } else {
+                    statusClass = 'status-available';
+                    statusText = '⚔️ Battle Ready';
+                    cardClass = 'zone-card';
+                }
+
+                return `
+                    <div class="${cardClass}" onclick="${(isLocked || (isCertArena && !certArenaUnlocked)) ? '' : `enterZone('${zoneId}')`}">
+                        <h3 class="zone-title">${zone.title}</h3>
+                        <p class="zone-description">${zone.description}</p>
+                        <div class="zone-progress">
+                            <span>Monster: ${zone.monster.avatar} ${zone.monster.name}</span>
+                            <span class="zone-status ${statusClass}">${statusText}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function enterZone(zoneId) {
+            gameState.currentZone = zoneId;
+            gameState.currentQuestionIndex = 0;
+            gameState.playerHP = gameState.maxHP;
+            gameState.monsterHP = gameState.maxHP;
+            
+            const zone = awsZones[zoneId];
+            
+            // Show battle screen
+            document.getElementById('zonesView').style.display = 'none';
+            document.getElementById('battleScreen').style.display = 'block';
+            document.querySelector('.back-btn').style.display = 'block';
+            
+            // Show lesson
+            document.getElementById('lessonTitle').textContent = zone.lesson.title;
+            document.getElementById('lessonContent').innerHTML = zone.lesson.content;
+            document.getElementById('lessonCard').style.display = 'block';
+            document.getElementById('battleArena').style.display = 'none';
+            document.getElementById('victoryScreen').style.display = 'none';
+            document.getElementById('defeatScreen').style.display = 'none';
+            
+            // Set monster info
+            document.getElementById('monsterName').textContent = zone.monster.name;
+            document.getElementById('monsterAvatar').textContent = zone.monster.avatar;
+        }
+
+        function startBattle() {
+            document.getElementById('lessonCard').style.display = 'none';
+            document.getElementById('battleArena').style.display = 'block';
+            
+            updateHPBars();
+            showQuestion();
+        }
+
+        function updateHPBars() {
+            const playerHPPercent = (gameState.playerHP / gameState.maxHP) * 100;
+            const monsterHPPercent = (gameState.monsterHP / gameState.maxHP) * 100;
+            
+            document.getElementById('playerHPBar').style.width = playerHPPercent + '%';
+            document.getElementById('monsterHPBar').style.width = monsterHPPercent + '%';
+            document.getElementById('playerHPText').textContent = `${gameState.playerHP} / ${gameState.maxHP}`;
+            document.getElementById('monsterHPText').textContent = `${gameState.monsterHP} / ${gameState.maxHP}`;
+        }
+
+        function showQuestion() {
+            const zone = awsZones[gameState.currentZone];
+            const question = zone.questions[gameState.currentQuestionIndex];
+            
+            document.getElementById('questionTitle').textContent = question.question;
+            document.getElementById('explanationArea').innerHTML = '';
+            document.getElementById('nextQuestionBtn').style.display = 'none';
+            
+            const answersGrid = document.getElementById('answersGrid');
+            answersGrid.innerHTML = question.answers.map((answer, index) => `
+                <button class="answer-btn" onclick="selectAnswer(${index})">${answer}</button>
+            `).join('');
+        }
+
+        function selectAnswer(selectedIndex) {
+            const zone = awsZones[gameState.currentZone];
+            const question = zone.questions[gameState.currentQuestionIndex];
+            const isCorrect = selectedIndex === question.correct;
+            
+            // Disable all answer buttons
+            document.querySelectorAll('.answer-btn').forEach((btn, index) => {
+                btn.disabled = true;
+                if (index === question.correct) {
+                    btn.classList.add('correct');
+                } else if (index === selectedIndex && !isCorrect) {
+                    btn.classList.add('incorrect');
+                }
+            });
+            
+            // Show explanation
+            const explanationArea = document.getElementById('explanationArea');
+            explanationArea.innerHTML = `
+                <div class="explanation">
+                    <h4>${isCorrect ? '✅ Correct!' : '❌ Incorrect'}</h4>
+                    <p>${question.explanation}</p>
+                </div>
+            `;
+            
+            // Handle damage
+            if (isCorrect) {
+                dealDamageToMonster();
+            } else {
+                dealDamageToPlayer();
+            }
+            
+            // Show next question button or end battle
+            setTimeout(() => {
+                if (gameState.monsterHP <= 0) {
+                    victory();
+                } else if (gameState.playerHP <= 0) {
+                    defeat();
+                } else {
+                    document.getElementById('nextQuestionBtn').style.display = 'inline-block';
+                }
+            }, 1500);
+        }
+
+        function dealDamageToMonster() {
+            const damage = Math.floor(Math.random() * 20) + 25; // 25-45 damage
+            gameState.monsterHP = Math.max(0, gameState.monsterHP - damage);
+            
+            // Animation
+            document.getElementById('monsterAvatar').classList.add('damage-animation');
+            setTimeout(() => {
+                document.getElementById('monsterAvatar').classList.remove('damage-animation');
+            }, 500);
+            
+            updateHPBars();
+        }
+
+        function dealDamageToPlayer() {
+            const damage = Math.floor(Math.random() * 15) + 20; // 20-35 damage
+            gameState.playerHP = Math.max(0, gameState.playerHP - damage);
+            
+            // Animation
+            document.getElementById('playerAvatar').classList.add('damage-animation');
+            setTimeout(() => {
+                document.getElementById('playerAvatar').classList.remove('damage-animation');
+            }, 500);
+            
+            updateHPBars();
+        }
+
+        function nextQuestion() {
+            gameState.currentQuestionIndex++;
+            
+            if (gameState.currentQuestionIndex >= awsZones[gameState.currentZone].questions.length) {
+                // No more questions, monster wins if still alive
+                if (gameState.monsterHP > 0) {
+                    defeat();
+                }
+            } else {
+                showQuestion();
+            }
+        }
+
+        function victory() {
+            const zone = awsZones[gameState.currentZone];
+            
+            // Add to completed zones if not already completed
+            if (!gameState.completedZones.includes(gameState.currentZone)) {
+                gameState.completedZones.push(gameState.currentZone);
+                gameState.playerXP += zone.rewards.xp;
+                gameState.playerBadges++;
+                
+                // Level up check
+                const newLevel = Math.floor(gameState.playerXP / 500) + 1;
+                if (newLevel > gameState.playerLevel) {
+                    gameState.playerLevel = newLevel;
+                    gameState.maxHP += 20; // Increase max HP on level up
+                    gameState.playerHP = gameState.maxHP; // Full heal on level up
+                }
+            }
+            
+            document.getElementById('battleArena').style.display = 'none';
+            document.getElementById('victoryScreen').style.display = 'block';
+            
+            document.getElementById('rewardsArea').innerHTML = `
+                <div class="reward-item">
+                    <strong>🎉 Victory Rewards:</strong><br>
+                    +${zone.rewards.xp} XP<br>
+                    🏆 ${zone.rewards.badge}<br>
+                    ⚔️ ${zone.rewards.artifact}
+                </div>
+            `;
+            
+            saveGameState();
+            updatePlayerStats();
+        }
+
+        function defeat() {
+            document.getElementById('battleArena').style.display = 'none';
+            document.getElementById('defeatScreen').style.display = 'block';
+        }
+
+        function retryBattle() {
+            gameState.playerHP = gameState.maxHP;
+            gameState.monsterHP = gameState.maxHP;
+            gameState.currentQuestionIndex = 0;
+            
+            document.getElementById('defeatScreen').style.display = 'none';
+            document.getElementById('lessonCard').style.display = 'block';
+        }
+
+        function returnToZones() {
+            document.getElementById('zonesView').style.display = 'block';
+            document.getElementById('battleScreen').style.display = 'none';
+            document.querySelector('.back-btn').style.display = 'none';
+            
+            renderZones(); // Refresh to show any newly completed zones
+        }
+
+        // Initialize the game when page loads
+        document.addEventListener('DOMContentLoaded', initGame);
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97aea6840787851f',t:'MTc1NzE2ODg4MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
